@@ -142,3 +142,6 @@ PWA service worker and IndexedDB scorecard caching were verified by desktop and 
 ## 20. Deployment
 
 Use the provided multistage Dockerfiles and Compose definitions on an HTTPS-capable persistent host. Configure encrypted secrets, PostgreSQL backups, Redis connectivity, public origin, WebSocket upgrades and health probes. See DEPLOYMENT.md for complete instructions. The local changes are committed in Git and have not been pushed remotely.
+## Follow-up: configured Gemini and VAPID
+
+The post-configuration checkpoint observed 142 provider-validated commentary records, three provider-validated innings summaries, a correct JSON classification returned directly by Gemini (HTTP 200), a grounded answer from the application and a successful provider-backed chat moderation check. The three public push-key endpoints matched the configured VAPID key. The shared per-minute and daily AI budget and cooldown were added after encountering HTTP 429; the updated Maven suite passed eight tests and both rebuilt backend instances were healthy. See TESTING.md for details. Actual background push and real voice input still require browser permission and testing.

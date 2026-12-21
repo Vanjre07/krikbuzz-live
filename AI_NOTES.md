@@ -6,4 +6,4 @@ Ask the Match classifies questions but constructs numeric answers from persisted
 
 The no-key moderation policy is restrictive. A provider-backed contextual policy needs real credentials and measurement. Never place API keys in a frontend environment variable.
 
-Provider-backed behavior is configurable but should be tested using the intended provider/model. This repository does not claim external LLM calls succeeded without credentials.
+Provider-backed behavior was subsequently verified against Gemini 3.1 Flash-Lite using the configured private credentials. The shared Redis budget limits calls, reserves capacity for interactive features and applies a cooldown on HTTP 429.

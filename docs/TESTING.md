@@ -69,3 +69,9 @@ The separate cross-instance contract check passed for JWT portability, fan chat 
 A separate controlled Redis outage produced four ordered live deliveries within ten seconds and HTTP 503 for the rate-limited ask endpoint. Redis was restarted immediately. The first probe during reconnection returned 503; both instances then reconnected and answered grounded score questions successfully, including through Nginx.
 
 The external AI provider, actual background push-service delivery and live microphone input require appropriate credentials or browser capabilities. Local deterministic fallback and offline rendering were exercised. No external deployment was performed.
+
+## Configured Gemini and VAPID follow-up
+
+After private configuration, 142 verified Gemini commentary records and three verified innings summaries were observed. A direct structured classification test returned HTTP 200 with the expected CURRENT_SCORE intent. An authenticated chat message outside the deterministic fallback vocabulary was accepted by provider moderation. The running Ask endpoint returned the grounded live score. VAPID public keys matched the private configuration on ports 8080, 8081 and 3000.
+
+An initial provider HTTP 429 led to a shared outbound AI budget and cooldown. The revised Maven suite ran 8 tests with zero failures, errors or skips, including a real Redis test of the shared budget, interactive reserve and cooldown. Both rebuilt containers were healthy. Background push delivery and voice input still require real browser verification.

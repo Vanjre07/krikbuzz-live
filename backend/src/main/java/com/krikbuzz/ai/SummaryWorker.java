@@ -52,7 +52,7 @@ public class SummaryWorker {
       "Innings review: " +
       String.join(". ", highlights.stream().map(Object::toString).toList()) +
       ".";
-    var result = ai.ask(
+    var result = ai.askBackground(
       "Select exactly one factual innings summary from the supplied list. Return only the exact selected sentence. Do not add details.",
       matches.encode(List.of(original, alternative))
     );

@@ -15,6 +15,7 @@ public class AiProvider {
   private final Duration timeout;
   private final ObjectMapper json;
   private final HttpClient client;
+  private final AiBudget budget;
 
   public AiProvider(
     ObjectMapper json,
@@ -22,7 +23,8 @@ public class AiProvider {
     @Value("${AI_API_KEY:}") String key,
     @Value("${AI_MODEL:}") String model,
     @Value("${AI_BASE_URL:}") String base,
-    @Value("${AI_TIMEOUT_MS:4000}") long timeout
+    @Value("${AI_TIMEOUT_MS:4000}") long timeout,
+    AiBudget budget
   ) {
     this.json = json;
     this.provider = provider;
@@ -30,6 +32,7 @@ public class AiProvider {
     this.model = model;
     this.base = base;
     this.timeout = Duration.ofMillis(timeout);
+    this.budget = budget;
     this.client = HttpClient.newBuilder().connectTimeout(this.timeout).build();
   }
 
@@ -38,7 +41,16 @@ public class AiProvider {
   }
 
   public Optional<String> ask(String instruction, String input) {
+    return ask(instruction, input, false);
+  }
+
+  public Optional<String> askBackground(String instruction, String input) {
+    return ask(instruction, input, true);
+  }
+
+  private Optional<String> ask(String instruction, String input, boolean background) {
     if (!configured()) return Optional.empty();
+    if (!budget.acquire(background)) return Optional.empty();
     try {
       boolean gemini = provider.equalsIgnoreCase("gemini");
       String url = base.isBlank()
@@ -91,6 +103,18 @@ public class AiProvider {
           .build(),
         HttpResponse.BodyHandlers.ofString()
       );
+      if (response.statusCode() == 429) {
+        long seconds = response.headers().firstValue("Retry-After").map(value -> {
+          try {
+            return Long.parseLong(value);
+          } catch (NumberFormatException ignored) {
+            return 300L;
+          }
+        }).orElse(300L);
+        budget.cooldown(Duration.ofSeconds(Math.max(60, Math.min(86400, seconds))));
+        org.slf4j.LoggerFactory.getLogger(AiProvider.class).warn("AI provider rate limit reached; shared cooldown applied");
+        return Optional.empty();
+      }
       if (response.statusCode() != 200) return Optional.empty();
       var tree = json.readTree(response.body());
       String answer = gemini

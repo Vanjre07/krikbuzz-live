@@ -33,7 +33,7 @@ public class CommentaryWorker {
     if (!ai.configured()) return;
     var row = tx.execute(status -> {
       var rows = db.queryForList(
-        "select seq,payload,commentary_attempts from balls where commentary_status='pending' or (commentary_status='processing' and commentary_claimed_at<now()-interval '2 minutes') or (commentary_status='retry' and commentary_claimed_at<now()-interval '15 seconds') order by seq limit 1 for update skip locked"
+        "select seq,payload,commentary_attempts from balls where created_at>=now()-interval '60 seconds' and (commentary_status='pending' or (commentary_status='retry' and commentary_claimed_at<now()-interval '15 seconds')) order by seq desc limit 1 for update skip locked"
       );
       if (rows.isEmpty()) return null;
       var item = rows.get(0);
@@ -53,7 +53,7 @@ public class CommentaryWorker {
       : ((Number) ball.get("extras")).intValue() > 0
         ? bowler + " delivers an extra to " + batter + "."
         : batter + " scores " + ball.get("batterRuns") + " off " + bowler + ".";
-    var result = ai.ask(
+    var result = ai.askBackground(
       "Select one verified commentary line exactly as written. Reply with the line, no other text.",
       matches.encode(List.of(fallback, alternative))
     );
@@ -88,5 +88,10 @@ public class CommentaryWorker {
         )
       );
     });
+  }
+
+  @Scheduled(fixedDelay = 60000)
+  public void expireOldJobs() {
+    db.update("update balls set commentary_status='fallback' where created_at<now()-interval '2 minutes' and commentary_status in ('pending','retry','processing')");
   }
 }

@@ -5,8 +5,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.krikbuzz.ai.AiBudget;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -57,6 +60,23 @@ class MatchIntegrationTest {
 
   @Autowired
   JdbcTemplate db;
+
+  @Autowired
+  StringRedisTemplate redisTemplate;
+
+  @Test
+  void aiBudgetIsSharedAndReservesInteractiveRequests() {
+    var first = new AiBudget(redisTemplate, 3, 10);
+    var second = new AiBudget(redisTemplate, 3, 10);
+    assertTrue(first.acquire(true));
+    assertTrue(second.acquire(true));
+    assertFalse(first.acquire(true));
+    assertTrue(second.acquire(false));
+    assertFalse(first.acquire(false));
+
+    first.cooldown(Duration.ofMinutes(1));
+    assertFalse(new AiBudget(redisTemplate, 100, 100).acquire(false));
+  }
 
   private String login(String email, String password) throws Exception {
     var result = mvc

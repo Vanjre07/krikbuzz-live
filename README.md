@@ -36,7 +36,7 @@ npm run dev
 | JWT_SECRET, JWT_EXPIRATION_MS | Required signing key (32+ random bytes) and token lifetime |
 | ADMIN_EMAIL, ADMIN_PASSWORD | Optional initial administrator bootstrap |
 | REDIS_HOST, REDIS_PORT | Distributed rate limiter and event signal server |
-| AI_PROVIDER, AI_API_KEY, AI_MODEL, AI_BASE_URL, AI_TIMEOUT_MS | Optional server-side model configuration |
+| AI_PROVIDER, AI_API_KEY, AI_MODEL, AI_BASE_URL, AI_TIMEOUT_MS, AI_REQUESTS_PER_MINUTE, AI_REQUESTS_PER_DAY | Optional server-side model configuration |
 | SIMULATOR_ENABLED, SIMULATOR_INTERVAL_MS, SIMULATOR_WEIGHTS | Simulation enablement, target interval and nine outcome weights |
 | FRONTEND_URL | Allowed frontend origin |
 | VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT | Optional background Web Push configuration |

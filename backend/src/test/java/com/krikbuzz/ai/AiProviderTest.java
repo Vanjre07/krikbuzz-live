@@ -13,7 +13,7 @@ class AiProviderTest {
   @Test
   void structuredClassificationRejectsInvalidJsonAndUnknownValues() {
     AiProvider provider = spy(
-      new AiProvider(new ObjectMapper(), "gemini", "", "", "", 100)
+      new AiProvider(new ObjectMapper(), "gemini", "", "", "", 100, mock(AiBudget.class))
     );
     Set<String> allowed = Set.of("ALLOW", "REJECT");
     doReturn(Optional.of("{\"decision\":\"ALLOW\"}"))
