@@ -1,0 +1,2 @@
+insert into match_cycles(match_id,cycle) values('demo',1) on conflict do nothing;
+insert into innings(match_id,cycle,number,team,runs,wickets,legal) values('demo',1,1,'India',0,0,0) on conflict do nothing;

@@ -1,0 +1,9 @@
+server:
+  shutdown: graceful
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+logging:
+  level:
+    root: INFO
+    com.krikbuzz: INFO

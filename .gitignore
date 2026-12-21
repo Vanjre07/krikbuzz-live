@@ -1,0 +1,11 @@
+.idea/
+*.iml
+.env
+.local/
+target/
+node_modules/
+dist/
+*.log
+test-results/
+playwright-report/
+*.pem
