@@ -1,3 +1,5 @@
 node_modules
 dist
-.git
+.gittest-results
+playwright-report
+e2e

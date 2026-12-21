@@ -840,3 +840,33 @@ footer {
   gap: 4px;
   color: var(--text);
 }
+@media (max-width: 380px) {
+  .header-inner {
+    gap: 6px;
+    padding: 10px;
+  }
+  .brand {
+    gap: 4px;
+    font-size: 17px;
+  }
+  .brand img {
+    width: 25px;
+    height: 25px;
+  }
+  .actions {
+    gap: 3px;
+  }
+  .actions .primary,
+  .actions .outline {
+    white-space: nowrap;
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+  .actions .primary svg {
+    display: none;
+  }
+  .score-top > .muted {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+}

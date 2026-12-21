@@ -1,0 +1,71 @@
+# Testing
+
+## Commands
+
+Run the backend suite in backend:
+
+```sh
+mvn test
+mvn package
+```
+
+The Java engine tests cover legal/illegal deliveries, free hits, strike rotation, innings termination, chase, match restart, sequence continuity, four-over bowler rotation and all nine prediction scoring combinations. The AI unit test verifies exact structured classification and rejects malformed/unknown output. The integration test starts PostgreSQL and Redis through Testcontainers and verifies migrations, persistence, authentication, authorization, prediction locking and settlement, replay, chat rate limiting, scorecard and grounded answers.
+
+In frontend:
+
+```sh
+npm ci
+npm test
+npm run build
+npx playwright install chromium
+npm run e2e
+```
+
+Vitest exercises the ball reducer, registration validation, scorecard rendering and locked prediction controls. Playwright runs the desktop (1440×900) and mobile (360×800) match journey, registration validation, registration/prediction/chat moderation flow and offline scorecard. Run `node e2e/capture.mjs` to capture the live match at desktop, 390px and 320px widths and inspect page errors/overflow.
+
+Run against the active stack from frontend:
+
+```sh
+node ../tests/contract/run.mjs
+npm run load
+```
+
+Start the scale stack, then use direct instance addresses to prove both backends share the same events. In PowerShell:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --build
+cd frontend
+node ../tests/contract/scale.mjs
+$env:WS_URLS='ws://localhost:8080,ws://localhost:8081'
+npm run load
+```
+
+The load harness records sequence numbers, gaps, duplicates, out-of-order events, reconnect success and live message latency percentiles. Its 60-second runtime includes an eight-second disconnect for five clients. In scale mode those clients reconnect to the other instance. The server generates UTC event timestamps; the measurement assumes the load runner and container clocks are synchronized. Replayed deliveries are excluded from live latency calculations.
+
+## Measured results
+
+Executed locally on December 21, 2026 using Docker Desktop, Java 17, Maven and Node 22.
+
+| Check | Result |
+|---|---|
+| Backend Maven unit and Testcontainers integration suite | 7 passed, 0 failures, 0 errors, 0 skipped |
+| Spring Boot executable JAR | Built successfully |
+| PostgreSQL Flyway migration | Succeeded in Testcontainers and Compose |
+| Frontend Vitest/React Testing Library | 4 passed, 0 failures |
+| Vite production build and PWA service worker | Successful |
+| REST contract harness | Passed |
+| Playwright (desktop and mobile) | 8 passed |
+| Docker Compose (single and scale config) | Validated; services healthy |
+| Admin bootstrap and manual simulation | Verified, manual delivery sequence 245 |
+| Persistence and continuous lifecycle | First match completed (Australia won by 8 wickets), cycle 2 initialized, 245 contiguous stored deliveries, sequences 1–245 |
+| Screenshot inspection | Desktop, 390px and 320px; no page errors or horizontal overflow |
+
+The single-instance load run measured 55 successful connection attempts (50 initial plus 5 reconnects), 23 deliveries per client, zero missing/duplicate/out-of-order deliveries, 100% reconnect success, average 18.58 ms, P95 33 ms, P99 107 ms and maximum 113 ms. Raw [single-instance results](test-results/websocket-single.json).
+
+The two-instance load run connected 25 clients directly to each backend (8080 and 8081). All five reconnecting clients switched to the other instance. It measured 55 successful connections, 23 deliveries per client, zero missing/duplicate/out-of-order deliveries, 100% reconnect success, average 19.87 ms, P95 41 ms, P99 62 ms and maximum 102 ms. Raw [two-instance results](test-results/websocket-scale.json).
+
+The separate cross-instance contract check passed for JWT portability, fan chat on both sockets, the shared Redis sliding-window limit and duplicate prediction rejection. The desktop/mobile suite ran again on the scale stack with 8 passing tests. Final screenshots were captured and inspected after correcting the 320px sign-in header wrapping.
+
+A separate controlled Redis outage produced four ordered live deliveries within ten seconds and HTTP 503 for the rate-limited ask endpoint. Redis was restarted immediately. The first probe during reconnection returned 503; both instances then reconnected and answered grounded score questions successfully, including through Nginx.
+
+The external AI provider, actual background push-service delivery and live microphone input require appropriate credentials or browser capabilities. Local deterministic fallback and offline rendering were exercised. No external deployment was performed.

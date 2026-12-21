@@ -106,14 +106,16 @@ export function Prediction({ user, score }) {
       <p className="hint">Correct +10 pts · Adjacent +3 pts</p>
       {message && <p role="status">{message}</p>}
       <p className="muted">Previous over: {score.previousOverRuns || 0} runs</p>
-      {mine
-        .filter((x) => x.points != null)
-        .slice(-3)
-        .map((x) => (
-          <small className="result" key={x.innings + "-" + x.over}>
-            Over {x.over}: {x.bucket} · {x.points} points
-          </small>
-        ))}
+      {mine.slice(-3).map((x) => (
+        <small className="result" key={x.innings + "-" + x.over}>
+          Over {x.over}: {x.bucket} ·{" "}
+          {x.voided
+            ? "Voided"
+            : x.points == null
+              ? "Awaiting outcome"
+              : x.points + " points"}
+        </small>
+      ))}
     </section>
   );
 }
@@ -541,6 +543,12 @@ export function Statistics() {
       {summaries.map((s) => (
         <div key={s.innings}>
           <h3>Innings {s.innings} summary</h3>
+          <p>{s.summary}</p>
+          <p className="muted">
+            {s.source === "ai"
+              ? "AI-verified summary"
+              : "Verified match-data summary"}
+          </p>
           <ul>
             {s.highlights.map((x) => (
               <li key={x}>{x}</li>

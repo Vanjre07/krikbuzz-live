@@ -101,7 +101,13 @@ function connect() {
         } else if (data.type === "commentary")
           useLive.setState({
             balls: state.balls.map((b) =>
-              b.seq === data.seq ? { ...b, commentary: data.commentary } : b,
+              b.seq === data.seq
+                ? {
+                    ...b,
+                    commentary: data.commentary,
+                    commentarySource: data.source,
+                  }
+                : b,
             ),
           });
         else if (data.type === "chat")

@@ -445,7 +445,12 @@ function Commentary({ balls }) {
                 <strong>
                   {b.bowler} to {b.batsman}
                 </strong>
-                <p>{b.commentary}</p>
+                <p>
+                  {b.commentary}{" "}
+                  {b.commentarySource === "ai" && (
+                    <small className="green">· AI verified</small>
+                  )}
+                </p>
               </div>
               <span className="muted ball-score">
                 {b.totalRuns}/{b.totalWickets}
