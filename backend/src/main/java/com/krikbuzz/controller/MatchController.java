@@ -116,7 +116,10 @@ public class MatchController {
     return fans.history();
   }
 
-  record Question(@NotBlank @Size(max = 500) String question) {}
+  record Question(
+    @NotBlank @Size(max = 500) String question,
+    @Size(max = 4) List<@NotBlank @Size(max = 500) String> history
+  ) {}
 
   @PostMapping("/matches/{id}/ask")
   Object ask(
@@ -126,12 +129,10 @@ public class MatchController {
     HttpServletRequest request
   ) {
     matches.check(id);
-    return Map.of(
-      "answer",
-      fans.ask(
-        q.question,
-        jwt == null ? request.getRemoteAddr() : jwt.getSubject()
-      )
+    return fans.ask(
+      q.question,
+      q.history,
+      jwt == null ? request.getRemoteAddr() : jwt.getSubject()
     );
   }
 

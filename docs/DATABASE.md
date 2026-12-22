@@ -3,9 +3,9 @@
 Flyway migrations in backend/src/main/resources/db/migration create all tables and seed India and Australia, their 11 players, the demo match and its initial cycle/innings.
 
 - users — unique normalized email, BCrypt password hash and role
-- teams and players — seeded roster and player roles
-- matches — current state JSON, global match sequence and database due time
-- match_cycles — one record per repeated T20
+- teams and players — seeded roster, player roles, configured captains, vice-captains, coaches and wicketkeepers
+- matches — simulated venue, series, format, overs per innings and current state JSON, global match sequence and database due time
+- match_cycles — one record per repeated T20, including toss winner, decision and cycle start timestamp
 - innings — materialized runs, wickets and legal-ball count
 - balls — canonical immutable delivery facts, JSON replay payload and commentary status. Primary key (match_id, seq)
 - predictions — unique user/match/cycle/innings/over key, bucket, actual runs, points and void status

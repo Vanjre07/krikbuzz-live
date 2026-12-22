@@ -109,8 +109,10 @@ public class MatchService {
       event("match_started", Map.of("cycle", s.cycle));
     }
     db.update(
-      "insert into match_cycles(match_id,cycle) values('demo',?) on conflict do nothing",
-      s.cycle
+      "insert into match_cycles(match_id,cycle,toss_winner,toss_decision) values('demo',?,?,?) on conflict do nothing",
+      s.cycle,
+      s.cycle % 2 == 1 ? "India" : "Australia",
+      s.cycle % 2 == 1 ? "BAT" : "BOWL"
     );
     db.update(
       "insert into innings(match_id,cycle,number,team,runs,wickets,legal) values('demo',?,?,?,0,0,0) on conflict do nothing",

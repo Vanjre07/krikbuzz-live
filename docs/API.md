@@ -20,7 +20,7 @@ All endpoints are relative to the application origin. Content-Type is applicatio
 | GET | /api/matches/demo/leaderboard | Array of rank, userId, name, points, predictionCount, correctPredictionCount, accuracy |
 | POST | /api/matches/demo/chat | {"text":"What a brilliant six!"} (authenticated) → persisted message |
 | GET | /api/matches/demo/chat | Recent accepted messages with name and timestamp |
-| POST | /api/matches/demo/ask | {"question":"Who is the top scorer?"} → {"answer":"…"} |
+| POST | /api/matches/demo/ask | {"question":"Who is the top scorer?","history":[]} → {"answer":"…","source":"match-data","asOfSeq":101,"matchCycle":1,"model":null} |
 | POST | /api/matches/demo/simulate | Admin only; returns canonical ball |
 | GET | /api/push/key | {"publicKey":"…"} |
 | POST | /api/push/subscriptions | {"endpoint":"https://...","keys":{"p256dh":"…","auth":"…"}} (authenticated) |

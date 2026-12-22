@@ -9,7 +9,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import App from "./App";
-import { Scorecard, Prediction } from "./Panels";
+import { Scorecard, Prediction, Ask } from "./Panels";
 const fixture = vi.hoisted(() => ({
   score: null,
   balls: [],
@@ -106,6 +106,40 @@ describe("match centre components", () => {
     );
     expect(screen.getByRole("button", { name: "6-10 RUNS" }).disabled).toBe(
       true,
+    );
+  });
+
+  it("displays evidence-based analysis and sends previous questions with a follow-up", async () => {
+    mockApi.post
+      .mockResolvedValueOnce({
+        answer: "Rohit Sharma has 36 runs.\n\nHe faced 6 balls.",
+        source: "ai+match-data",
+        model: "gemini-3.8-flash",
+        matchCycle: 1,
+      })
+      .mockResolvedValueOnce({
+        answer: "Rohit Sharma has a strike rate of 600.00.",
+        source: "match-data",
+        matchCycle: 1,
+      });
+    render(<Ask />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Who is the top scorer?" }),
+    );
+    await screen.findByText(/Rohit Sharma has 36 runs/);
+    expect(screen.getByText(/gemini-3.8-flash/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Question"), {
+      target: { value: "What about his strike rate?" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send question" }));
+    await screen.findByText("Rohit Sharma has a strike rate of 600.00.");
+    expect(mockApi.post).toHaveBeenLastCalledWith(
+      "/matches/demo/ask",
+      {
+        question: "What about his strike rate?",
+        history: ["Who is the top scorer?"],
+      },
+      expect.objectContaining({ timeout: 30000 }),
     );
   });
 });

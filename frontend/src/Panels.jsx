@@ -253,16 +253,37 @@ export function Ask() {
     if (!q.trim() || busy) return;
     setQuestion("");
     setBusy(true);
-    setMessages((m) => [...m, { question: q, answer: "Thinking…" }]);
+    setMessages((m) => [
+      ...m,
+      { question: q, answer: "Thinking…", pending: true },
+    ]);
     try {
-      const r = await api.post("/matches/demo/ask", { question: q });
+      const r = await api.post(
+        "/matches/demo/ask",
+        {
+          question: q,
+          history: messages.slice(-4).map((m) => m.question),
+        },
+        { timeout: 30000 },
+      );
       setMessages((m) =>
-        m.map((x, i) => (i === m.length - 1 ? { ...x, answer: r.answer } : x)),
+        m.map((x, i) =>
+          i === m.length - 1
+            ? {
+                ...x,
+                answer: r.answer,
+                source: r.source,
+                model: r.model,
+                matchCycle: r.matchCycle,
+                pending: false,
+              }
+            : x,
+        ),
       );
     } catch (e) {
       setMessages((m) =>
         m.map((x, i) =>
-          i === m.length - 1 ? { ...x, answer: failure(e) } : x,
+          i === m.length - 1 ? { ...x, answer: failure(e), pending: false } : x,
         ),
       );
     } finally {
@@ -292,19 +313,29 @@ export function Ask() {
         <h2>
           <Sparkles size={20} /> Ask the Match
         </h2>
-        <button className="outline" onClick={() => setMessages([])}>
+        <button
+          className="outline"
+          disabled={busy}
+          onClick={() => setMessages([])}
+        >
           Clear
         </button>
       </div>
-      <p className="muted">Grounded in verified match data.</p>
+      <p className="muted">
+        Ask for match analysis, player comparisons or follow-up explanations
+        using verified live data.
+      </p>
       <div className="chips">
         {[
           "Who is the top scorer?",
-          "How many sixes have been hit?",
-          "What is the current run rate?",
-          "What happened in the last over?",
+          "Who has the advantage and why?",
+          "Who won the toss?",
+          "Who are the captains and coaches?",
+          "Compare India and Australia",
+          "What has changed in the last two overs?",
+          "What is the required run rate?",
         ].map((q) => (
-          <button key={q} onClick={() => ask(q)}>
+          <button key={q} disabled={busy} onClick={() => ask(q)}>
             {q}
           </button>
         ))}
@@ -313,9 +344,19 @@ export function Ask() {
         {messages.map((m, i) => (
           <div key={i}>
             <div className="question">{m.question}</div>
-            <div className="answer">
+            <div className="answer" aria-live="polite">
               <Sparkles size={17} />
-              {m.answer}
+              <div className="answer-content">
+                <p>{m.answer}</p>
+                {!m.pending && m.source && (
+                  <small className="answer-source">
+                    {m.source === "ai+match-data"
+                      ? (m.model || "AI") + " · Verified match data"
+                      : "Verified match data"}
+                    {m.matchCycle ? " · Match #" + m.matchCycle : ""}
+                  </small>
+                )}
+              </div>
             </div>
           </div>
         ))}
@@ -331,6 +372,7 @@ export function Ask() {
           aria-label="Question"
           placeholder="Ask about the match…"
           value={question}
+          maxLength={500}
           onChange={(e) => setQuestion(e.target.value)}
         />
         <button
@@ -341,7 +383,11 @@ export function Ask() {
         >
           <Mic color={listening ? "#10b981" : undefined} />
         </button>
-        <button className="primary" disabled={busy || !question.trim()}>
+        <button
+          className="primary"
+          aria-label="Send question"
+          disabled={busy || !question.trim()}
+        >
           <Send size={18} />
         </button>
       </form>

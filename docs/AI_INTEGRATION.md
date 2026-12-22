@@ -6,7 +6,7 @@ The provider abstraction calls Gemini generateContent or an OpenAI-compatible ch
 
 Commentary uses deterministic verified ball text immediately. A claimable database job asks the provider to select one of the verified commentary variants; any other response is rejected. Accepted commentary is stored against the original sequence and broadcast independently. Failed commentary has one delayed retry. The worker prioritizes the latest delivery within 60 seconds, and older pending work expires into its existing factual fallback. Summary processing similarly selects a verified summary against three deterministic highlights.
 
-Ask sends the user question for intent classification where configured and computes facts from database queries and current match state. The LLM cannot execute SQL or supply numeric values to the answer. Recognized questions have deterministic fallback answers. Unsupported or future questions receive a scoped refusal.
+Ask the Match captures the committed cycle and sequence, reads its deliveries and persisted fixture metadata, and computes an evidence catalog in Java. It answers direct factual questions immediately. Analytical or ambiguous questions can use a separate reasoning model to select up to four verified evidence IDs in relevance order. Numerical values and explanations are rendered from those validated facts. Follow-up requests may include up to four earlier user questions. The answer identifies the actual model, source and snapshot sequence. Unsupported information receives a scoped response.
 
 Moderation first checks obvious abuse and then requests a JSON ALLOW or REJECT classification. Invalid output is treated as provider unavailability. If the provider is unavailable, the deterministic fallback accepts only messages consisting of approved sports vocabulary, punctuation and digits; other messages return 503.
 
@@ -18,3 +18,10 @@ AI_REQUESTS_PER_MINUTE (default 12) and AI_REQUESTS_PER_DAY (default 100) cap ou
 ## Live provider verification
 
 The configured Gemini 3.1 Flash-Lite model generated and persisted 142 verified commentary records and three verified innings summaries at the verification checkpoint. An initial direct API request returned HTTP 429, so the shared quota budget and cooldown were added and deployed. Subsequently a direct classification request returned HTTP 200 with the exact CURRENT_SCORE JSON intent, the public Ask endpoint returned the actual score, and the authenticated chat endpoint accepted a harmless message outside the local fallback vocabulary, confirming provider-backed moderation. Both backends and Nginx returned the configured VAPID public key. Actual background notification delivery still requires browser subscription and permission.
+## Match assistant reasoning and fixture metadata
+
+Set AI_ASK_MODEL=gemini-3.8-flash, AI_ASK_THINKING_LEVEL=medium and AI_ASK_TIMEOUT_MS=25000 to use a dedicated Flash reasoning model for analysis. The commentary and moderation models still use AI_MODEL. If the reasoning model is temporarily unavailable, the configured general model may be tried within the same total timeout and shared quota; factual analysis is available even without a provider. The assistant does not expose internal thought traces.
+
+The fixture records the simulated toss outcome, venue, series, format, start time, captains, vice-captains, coaches, wicketkeepers and full playing XIs. The toss winner alternates by persisted cycle and its bat/bowl decision follows the actual batting order. The named coaches and captains are assignments for the demo roster. Pitch, weather, officials and Player of the Match awards are not separately simulated.
+
+Example questions: "Who won the toss?", "Who is India's captain and coach?", "Show Australia's playing XI", "Compare Rohit Sharma and Virat Kohli", "Who has the advantage and why?", "What changed in the last two overs?", "What about his strike rate?", "Give me all match details."

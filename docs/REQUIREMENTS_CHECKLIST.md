@@ -25,3 +25,10 @@
 - AI recognizes supported questions and refuses unsupported questions. The full variety of historical, comparative and ambiguous queries needs additional domain coverage.
 - Long-term event and delivery archival policy is required for extended production operation.
 - Gemini commentary, summaries, intent classification and chat moderation were verified. Provider limits may temporarily trigger factual fallback. Background push delivery and actual microphone recognition depend on browser access. Redis-controlled endpoints may return 503 during the driver reconnection backoff.
+
+### Expanded assistant
+
+- Fixture metadata including the simulated toss, captains, vice-captains, coaches, wicketkeepers, playing XIs and venue is persisted in PostgreSQL.
+- Direct factual answers, comparisons, scoring-rate analysis and contextual follow-ups were verified against the local application.
+- Gemini 3.8 Flash is the preferred reasoning model; actual live requests encountered provider HTTP 503 and the configured Gemini 3.1 Flash-Lite fallback produced a validated analysis.
+- Unmodeled conditions, officials and awards are identified as unavailable in this simulation.

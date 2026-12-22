@@ -622,11 +622,25 @@ th {
 .answer {
   display: flex;
   gap: 8px;
-  align-items: center;
+  align-items: flex-start;
 }
 .answer svg {
   flex-shrink: 0;
   color: var(--green);
+  margin-top: 3px;
+}
+.answer-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.answer-content p {
+  white-space: pre-wrap;
+}
+.answer-source {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
 }
 .auth {
   max-width: 470px;

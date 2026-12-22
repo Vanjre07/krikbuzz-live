@@ -9,9 +9,9 @@ import com.krikbuzz.ai.AiBudget;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -76,6 +76,33 @@ class MatchIntegrationTest {
 
     first.cooldown(Duration.ofMinutes(1));
     assertFalse(new AiBudget(redisTemplate, 100, 100).acquire(false));
+  }
+
+  @Test
+  void assistantAnswersPersistedFixtureDetails() throws Exception {
+    assertAnswer("Who won the toss?", "India won the simulated toss");
+    assertAnswer("Who is India's captain and coach?", "Rohit Sharma");
+    assertAnswer("Who is Australia's coach?", "Andrew McDonald");
+    assertAnswer("What is the venue and format?", "M. Chinnaswamy Stadium");
+    assertAnswer("Show Australia's playing XI", "Mitchell Starc");
+    assertAnswer("Who is India's wicketkeeper?", "Rishabh Pant");
+  }
+
+  private void assertAnswer(String question, String expected) throws Exception {
+    mvc
+      .perform(
+        post("/api/matches/demo/ask")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content(
+            json.writeValueAsString(java.util.Map.of("question", question))
+          )
+      )
+      .andExpect(status().isOk())
+      .andExpect(
+        jsonPath("$.answer").value(
+          org.hamcrest.Matchers.containsString(expected)
+        )
+      );
   }
 
   private String login(String email, String password) throws Exception {
