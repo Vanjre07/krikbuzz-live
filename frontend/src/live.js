@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { get, set } from "idb-keyval";
 import { match } from "./api";
+import { notifyWicket } from "./push";
 export const mergeBalls = (old, incoming) =>
   [...new Map([...old, ...incoming].map((b) => [b.seq, b])).values()]
     .sort((a, b) => a.seq - b.seq)
@@ -89,7 +90,8 @@ function displayBall(ball) {
             ].slice(-6),
           },
     balls:
-      existing?.commentarySource === "ai" && ball.commentarySource !== "ai"
+      ["ai", "ai-template"].includes(existing?.commentarySource) &&
+      !["ai", "ai-template"].includes(ball.commentarySource)
         ? state.balls
         : mergeBalls(state.balls, [ball]),
     lastUpdated: new Date().toISOString(),
@@ -148,6 +150,7 @@ function connect() {
                     ...b,
                     commentary: data.commentary,
                     commentarySource: data.source,
+                    commentaryTemplateSeq: data.templateSeq,
                   }
                 : b,
             ),
@@ -160,12 +163,7 @@ function connect() {
           });
         else if (data.type === "leaderboard")
           useLive.setState({ rankings: data.rankings });
-        else if (
-          data.type === "wicket" &&
-          "Notification" in window &&
-          Notification.permission === "granted"
-        )
-          new Notification("Wicket!", { body: data.commentary });
+        else if (data.type === "wicket") notifyWicket(data).catch(() => {});
         else if (
           [
             "match_started",

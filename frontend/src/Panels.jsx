@@ -248,7 +248,9 @@ export function Ask() {
   const [question, setQuestion] = useState(""),
     [messages, setMessages] = useState([]),
     [busy, setBusy] = useState(false),
-    [listening, setListening] = useState(false);
+    [listening, setListening] = useState(false),
+    [voicePreparing, setVoicePreparing] = useState(false),
+    [voiceError, setVoiceError] = useState("");
   async function ask(q) {
     if (!q.trim() || busy) return;
     setQuestion("");
@@ -291,21 +293,87 @@ export function Ask() {
     }
   }
   const recognition = useRef(null);
-  function voice() {
+  const voiceMounted = useRef(true);
+  useEffect(() => {
+    voiceMounted.current = true;
+    return () => {
+      voiceMounted.current = false;
+      recognition.current?.abort();
+    };
+  }, []);
+  async function voice() {
     if (listening) {
       recognition.current?.stop();
       return;
     }
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Speech) return alert("Voice input is unavailable in this browser.");
-    let r = new Speech();
+    setVoiceError("");
+    if (!Speech) {
+      setVoiceError(
+        "Voice input is unavailable in this browser. Type your question instead.",
+      );
+      return;
+    }
+    let local = false;
+    if (
+      typeof Speech.available === "function" &&
+      typeof Speech.install === "function"
+    ) {
+      setVoicePreparing(true);
+      try {
+        const options = { langs: ["en-IN"], processLocally: true };
+        const availability = await Speech.available(options);
+        local =
+          availability === "available" ||
+          ((availability === "downloadable" ||
+            availability === "downloading") &&
+            (await Speech.install(options)));
+      } catch {
+        /* The browser's network speech engine remains available. */
+      }
+      if (!voiceMounted.current) return;
+      setVoicePreparing(false);
+    }
+    const r = new Speech();
+    let receivedTranscript = false;
+    let reportedError = false;
     recognition.current = r;
     r.lang = "en-IN";
+    if (local) r.processLocally = true;
     r.onstart = () => setListening(true);
-    r.onend = () => setListening(false);
-    r.onerror = () => setListening(false);
-    r.onresult = (e) => setQuestion(e.results[0][0].transcript);
-    r.start();
+    r.onend = () => {
+      recognition.current = null;
+      setListening(false);
+      if (!receivedTranscript && !reportedError && voiceMounted.current)
+        setVoiceError(
+          "No speech was recognized. Try again or type your question.",
+        );
+    };
+    r.onerror = (event) => {
+      reportedError = true;
+      if (event.error !== "aborted")
+        setVoiceError(
+          event.error === "not-allowed"
+            ? "Microphone permission was denied. Allow microphone access to use voice input."
+            : "Speech could not be recognized. Try again or type your question.",
+        );
+      setListening(false);
+    };
+    r.onresult = (e) => {
+      const transcript = e.results[0][0].transcript.trim();
+      if (transcript) {
+        receivedTranscript = true;
+        setQuestion(transcript);
+      }
+    };
+    try {
+      r.start();
+    } catch {
+      setListening(false);
+      setVoiceError(
+        "Voice input could not start. Try again or type your question.",
+      );
+    }
   }
   return (
     <section className="card feed">
@@ -379,6 +447,7 @@ export function Ask() {
           type="button"
           className="icon"
           aria-label={listening ? "Stop listening" : "Voice input"}
+          disabled={voicePreparing}
           onClick={voice}
         >
           <Mic color={listening ? "#10b981" : undefined} />
@@ -391,6 +460,21 @@ export function Ask() {
           <Send size={18} />
         </button>
       </form>
+      {listening && (
+        <p role="status" className="muted">
+          Listening…
+        </p>
+      )}
+      {voicePreparing && (
+        <p role="status" className="muted">
+          Preparing on-device speech recognition…
+        </p>
+      )}
+      {voiceError && (
+        <p role="alert" className="error">
+          {voiceError}
+        </p>
+      )}
     </section>
   );
 }
@@ -593,7 +677,9 @@ export function Statistics() {
           <p className="muted">
             {s.source === "ai"
               ? "AI-verified summary"
-              : "Verified match-data summary"}
+              : s.source === "ai-template"
+                ? "AI-assisted summary"
+                : "Verified match-data summary"}
           </p>
           <ul>
             {s.highlights.map((x) => (

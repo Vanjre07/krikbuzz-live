@@ -509,6 +509,9 @@ function Commentary({ balls }) {
                   {b.commentarySource === "ai" && (
                     <small className="green">· AI verified</small>
                   )}
+                  {b.commentarySource === "ai-template" && (
+                    <small className="green">· AI-assisted</small>
+                  )}
                 </p>
               </div>
               <span className="muted ball-score">

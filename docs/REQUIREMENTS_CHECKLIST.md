@@ -32,3 +32,10 @@
 - Direct factual answers, comparisons, scoring-rate analysis and contextual follow-ups were verified against the local application.
 - Gemini 3.8 Flash is the preferred reasoning model; actual live requests encountered provider HTTP 503 and the configured Gemini 3.1 Flash-Lite fallback produced a validated analysis.
 - Unmodeled conditions, officials and awards are identified as unavailable in this simulation.
+
+### AI coverage and bonus follow-up
+
+- All nine outcomes have verified Gemini wording evidence. At the local verification checkpoint, all 2,954 deliveries had either an individualized verified response or an AI-assisted line derived from one, and all 25 existing innings summaries had verified or AI-assisted wording with three stored highlights.
+- Individualized batch verification operates within the configured provider budget. Full individualized coverage remains dependent on provider quota and validated responses.
+- Push workers record aggregate accepted, failed and expired delivery counts. Real wicket pushes were accepted by the push provider, and system Chrome successfully executed the actual worker's native notification call with an injected wicket payload. An isolated Chrome test could not register a new background subscription; physical display on the subscribed device remains unobserved.
+- Voice input supports on-device recognition in compatible browsers and falls back to the native network engine. Browser tests exercise transcript submission and grounded answers with a deterministic transcript. System Chrome installed the en-IN speech pack and recognized the start of speech from a synthesized audio input, but returned no transcript, so real microphone recognition still requires device verification.

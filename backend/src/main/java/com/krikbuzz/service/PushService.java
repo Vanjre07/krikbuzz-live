@@ -141,6 +141,9 @@ public class PushService {
         ball.get("seq")
       )
     );
+    int accepted = 0,
+      failed = 0,
+      expired = 0;
     for (var sub : db.queryForList(
       "select endpoint,p256dh,auth from push_subscriptions limit 1000"
     )) {
@@ -156,15 +159,29 @@ public class PushService {
           .sendAsync(notification, Encoding.AES128GCM)
           .get(4, TimeUnit.SECONDS);
         int code = response.getStatusLine().getStatusCode();
-        if (code == 404 || code == 410) db.update(
-          "delete from push_subscriptions where endpoint=?",
-          endpoint
-        );
+        if (code >= 200 && code < 300) accepted++;
+        else if (code == 404 || code == 410) {
+          db.update(
+            "delete from push_subscriptions where endpoint=?",
+            endpoint
+          );
+          expired++;
+        } else failed++;
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         return;
       } catch (Exception ignored) {
+        failed++;
       }
     }
+    if (accepted + failed + expired > 0) org.slf4j.LoggerFactory.getLogger(
+      PushService.class
+    ).info(
+      "Wicket push seq={} accepted={} failed={} expired={}",
+      ball.get("seq"),
+      accepted,
+      failed,
+      expired
+    );
   }
 }

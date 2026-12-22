@@ -57,6 +57,14 @@ public class AiProvider {
     return ask(instruction, input, true, false, model, timeout);
   }
 
+  public Optional<String> askBackground(
+    String instruction,
+    String input,
+    Duration requestTimeout
+  ) {
+    return ask(instruction, input, true, false, model, requestTimeout);
+  }
+
   public record MatchOutput(String text, String model) {}
 
   public Optional<MatchOutput> askMatch(String instruction, String input) {
