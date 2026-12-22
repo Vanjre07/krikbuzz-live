@@ -50,32 +50,74 @@ async function apply(ball) {
   }
   if (ball.seq === cursor + 1) save(ball);
 }
-function save(ball) {
+function displayBall(ball) {
   const state = useLive.getState();
+  const sameInnings =
+    state.score?.matchCycle === ball.matchCycle &&
+    state.score?.innings === ball.innings &&
+    state.score?.seq === ball.seq - 1;
+  const outcome = ball.isWicket
+    ? "W"
+    : ball.extras
+      ? ball.extraType === "WIDE"
+        ? "Wd"
+        : "Nb"
+      : String(ball.batterRuns);
+  const existing = state.balls.find((b) => b.seq === ball.seq);
   useLive.setState({
     score:
-      state.score?.seq > ball.seq
+      state.score?.seq >= ball.seq
         ? state.score
         : {
             ...state.score,
             seq: ball.seq,
+            lastSeq: ball.seq,
+            matchCycle: ball.matchCycle,
             score: ball.totalRuns + "/" + ball.totalWickets,
+            totalRuns: ball.totalRuns,
+            totalWickets: ball.totalWickets,
             innings: ball.innings,
+            battingTeam: ball.innings === 1 ? "India" : "Australia",
             overs: ball.overs,
             runRate: ball.runRate,
             batsman: ball.batsman,
+            nonStriker: ball.nonStriker,
             bowler: ball.bowler,
+            recent: [
+              ...(sameInnings ? state.score.recent || [] : []),
+              outcome,
+            ].slice(-6),
           },
-    balls: mergeBalls(state.balls, [ball]),
+    balls:
+      existing?.commentarySource === "ai" && ball.commentarySource !== "ai"
+        ? state.balls
+        : mergeBalls(state.balls, [ball]),
     lastUpdated: new Date().toISOString(),
   });
+}
+function save(ball) {
+  displayBall(ball);
   cursor = ball.seq;
   localStorage.setItem("krikbuzz-seq-demo", String(cursor));
 }
 async function refresh() {
   const score = await match();
-  if (score.seq <= cursor) useLive.setState({ score });
+  if (score.seq >= (useLive.getState().score?.seq ?? 0)) {
+    useLive.setState({ score });
+  }
   await details();
+}
+
+// A successful manual POST contains the committed delivery. Render it immediately,
+// then reconcile gaps through the same ordered cursor used by the WebSocket.
+export function syncManualDelivery(ball) {
+  displayBall(ball);
+  const synced = chain.then(async () => {
+    await apply(ball);
+    await refresh();
+  });
+  chain = synced.catch(() => socket?.close());
+  return synced;
 }
 function connect() {
   if (stopped) return;
@@ -161,7 +203,9 @@ export async function startLive() {
     localStorage.setItem("krikbuzz-seq-demo", String(cursor));
     useLive.setState({ score, lastUpdated: new Date().toISOString() });
     const recent = await match("/recent");
-    useLive.setState({ balls: mergeBalls(cached?.balls || [], recent.balls) });
+    useLive.setState({
+      balls: mergeBalls(useLive.getState().balls, recent.balls),
+    });
     await details();
     connect();
   } catch {

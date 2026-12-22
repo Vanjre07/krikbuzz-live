@@ -49,10 +49,12 @@ const mockApi = vi.hoisted(() => ({
   get: vi.fn(),
   delete: vi.fn(),
 }));
+const mockSyncManualDelivery = vi.hoisted(() => vi.fn());
 vi.mock("./live", () => ({
   useLive: () => fixture,
   startLive: vi.fn(),
   stopLive: vi.fn(),
+  syncManualDelivery: mockSyncManualDelivery,
 }));
 vi.mock("./api", () => ({
   api: mockApi,
@@ -62,6 +64,7 @@ vi.mock("./api", () => ({
 afterEach(cleanup);
 beforeEach(() => {
   localStorage.clear();
+  fixture.score = null;
   vi.clearAllMocks();
 });
 describe("match centre components", () => {
@@ -141,5 +144,62 @@ describe("match centre components", () => {
       },
       expect.objectContaining({ timeout: 30000 }),
     );
+  });
+
+  it("confirms manual admin deliveries and shows request errors", async () => {
+    fixture.score = {
+      seq: 12,
+      matchCycle: 1,
+      innings: 1,
+      battingTeam: "India",
+      score: "12/1",
+      overs: "2.0",
+      runRate: 6,
+      recent: [],
+      batsman: "Virat Kohli",
+      bowler: "Mitchell Starc",
+    };
+    localStorage.setItem(
+      "krikbuzz-user",
+      JSON.stringify({ id: 1, name: "Admin", role: "ADMIN" }),
+    );
+    const delivery = {
+      seq: 13,
+      runs: 0,
+      totalRuns: 12,
+      totalWickets: 1,
+      overs: "2.1",
+    };
+    let resolveDelivery;
+    mockApi.post.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveDelivery = resolve;
+      }),
+    );
+    mockSyncManualDelivery.mockResolvedValueOnce();
+    render(
+      <MemoryRouter initialEntries={["/match/demo"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Simulate next delivery" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Simulating delivery…" }).disabled,
+    ).toBe(true);
+    resolveDelivery(delivery);
+    await screen.findByText(/Delivery #13 recorded · Dot ball/);
+    expect(mockSyncManualDelivery).toHaveBeenCalledWith(delivery);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Simulate next delivery" }).disabled,
+      ).toBe(false),
+    );
+    mockApi.post.mockRejectedValueOnce(new Error("Service unavailable"));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Simulate next delivery" }),
+    );
+    await screen.findByText("Simulation request failed: Service unavailable");
   });
 });

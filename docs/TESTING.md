@@ -81,3 +81,11 @@ The full revised backend suite ran 13 tests with zero failures, including exact 
 
 Flyway V7 was applied to the running persistent database, and both instances served the fixture information. Live API checks returned the simulated toss, captains, coaches, venue, format, wicketkeeper, playing XI and full match details. A follow-up asking about Australia after asking about India's coach correctly resolved to Andrew McDonald. The preferred Gemini 3.8 Flash and alternate 3.6 Flash returned HTTP 503 in direct checks. The deployed assistant then returned a grounded match analysis using the verified Gemini 3.1 Flash-Lite fallback, with the actual model identified in the response.
 After the final wording and question-coverage refinements, the five focused assistant/provider tests passed again. Both backends and Nginx were healthy. The live analytical response correctly explained that Australia had 118 runs required from 81 legal balls, seven wickets in hand, and a current rate of 8.77 against a required rate of 8.74. The most recent 12 legal balls produced 19 runs and one wicket. The response reported Gemini 3.1 Flash-Lite as the provider actually used.
+
+## Admin manual delivery controls
+
+The simulation endpoint persisted a delivery successfully, but the original frontend ignored the returned ball and depended on the live WebSocket to display it. The revised controls display the committed delivery, prevent repeated submissions while the request is pending, and reconcile ordered replay with the scorecard. A dot ball has explicit confirmation, and request failures are visible.
+
+The frontend suite passed all 7 tests, the production Docker frontend build succeeded, and all 4 targeted Playwright tests passed on the running scale stack. The admin tests authenticated with the configured account and verified the returned delivery sequence in the commentary. The desktop test deliberately disconnected the WebSocket to verify REST-based delivery updates. The mobile test used the normal live connection. The existing live match and scorecard journey passed at both viewport sizes.
+
+Set `TEST_ADMIN_EMAIL` and `TEST_ADMIN_PASSWORD` privately in the test runner environment to enable the admin browser regression. Run `npx playwright test e2e/admin.spec.js` from `frontend` against the active stack.

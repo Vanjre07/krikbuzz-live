@@ -17,7 +17,7 @@ import {
 import { MotionConfig, motion } from "framer-motion";
 import { togglePush } from "./push";
 import { api, failure } from "./api";
-import { useLive, startLive, stopLive } from "./live";
+import { useLive, startLive, stopLive, syncManualDelivery } from "./live";
 import {
   Prediction,
   Leaderboard,
@@ -268,16 +268,74 @@ function Centre({ user }) {
             </span>
             <ArrowUpRight size={18} />
           </button>
-          {user?.role === "ADMIN" && (
-            <button
-              className="outline"
-              onClick={() => api.post("/matches/demo/simulate")}
-            >
-              Simulate next delivery
-            </button>
-          )}
+          {user?.role === "ADMIN" && <AdminSimulation />}
         </aside>
       </div>
+    </section>
+  );
+}
+
+function AdminSimulation() {
+  const [busy, setBusy] = useState(false);
+  const [delivery, setDelivery] = useState(null);
+  const [error, setError] = useState("");
+  const [syncError, setSyncError] = useState("");
+
+  async function simulate() {
+    if (busy) return;
+    setBusy(true);
+    setDelivery(null);
+    setError("");
+    setSyncError("");
+    try {
+      const ball = await api.post("/matches/demo/simulate");
+      setDelivery(ball);
+      try {
+        await syncManualDelivery(ball);
+      } catch {
+        setSyncError(
+          "Delivery saved. The live score could not be refreshed yet.",
+        );
+      }
+    } catch (e) {
+      setError(failure(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card side">
+      <h2>Admin controls</h2>
+      <button className="outline full" disabled={busy} onClick={simulate}>
+        {busy ? "Simulating delivery…" : "Simulate next delivery"}
+      </button>
+      {delivery && (
+        <p className="green" role="status">
+          Delivery #{delivery.seq} recorded ·{" "}
+          {delivery.isWicket
+            ? "Wicket"
+            : delivery.extraType === "WIDE"
+              ? "Wide"
+              : delivery.extraType === "NO_BALL"
+                ? "No-ball"
+                : delivery.runs === 0
+                  ? "Dot ball"
+                  : delivery.runs + (delivery.runs === 1 ? " run" : " runs")}
+          {" · "}
+          {delivery.totalRuns}/{delivery.totalWickets} ({delivery.overs} overs)
+        </p>
+      )}
+      {syncError && (
+        <p className="notice" role="status">
+          {syncError}
+        </p>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          Simulation request failed: {error}
+        </p>
+      )}
     </section>
   );
 }
@@ -425,6 +483,7 @@ function Commentary({ balls }) {
               initial={{ opacity: 0.6 }}
               animate={{ opacity: 1 }}
               className="delivery-row"
+              data-seq={b.seq}
               key={b.seq}
             >
               <span className="muted">
