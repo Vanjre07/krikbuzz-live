@@ -15,6 +15,22 @@
     {
       "key": "adminToken",
       "value": ""
+    },
+    {
+      "key": "fanEmail",
+      "value": ""
+    },
+    {
+      "key": "fanPassword",
+      "value": "Example@123"
+    },
+    {
+      "key": "predictionInnings",
+      "value": ""
+    },
+    {
+      "key": "predictionOver",
+      "value": ""
     }
   ],
   "item": [
@@ -44,10 +60,19 @@
         "url": "{{baseUrl}}/api/auth/signup",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"fan@example.com\",\n  \"password\": \"Example@123\",\n  \"name\": \"Fan\"\n}"
+          "raw": "{\n  \"email\": \"{{fanEmail}}\",\n  \"password\": \"{{fanPassword}}\",\n  \"name\": \"Postman Fan\"\n}"
         }
       },
       "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('fanEmail', 'postman-' + Date.now() + '@example.com');"
+            ]
+          }
+        },
         {
           "listen": "test",
           "script": {
@@ -73,7 +98,7 @@
         "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"fan@example.com\",\n  \"password\": \"Example@123\"\n}"
+          "raw": "{\n  \"email\": \"{{fanEmail}}\",\n  \"password\": \"{{fanPassword}}\"\n}"
         }
       },
       "event": [
@@ -116,6 +141,34 @@
       }
     },
     {
+      "name": "Match snapshot",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/demo",
+        "description": "Read the current match and capture the eligible over for the Prediction request."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Snapshot available', () => pm.response.to.have.status(200));",
+              "const match = pm.response.json();",
+              "pm.collectionVariables.set('predictionInnings', match.innings);",
+              "pm.collectionVariables.set('predictionOver', match.predictionOver);"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Prediction",
       "request": {
         "method": "POST",
@@ -128,7 +181,7 @@
         "url": "{{baseUrl}}/api/matches/demo/predictions",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"innings\": 1,\n  \"over\": 2,\n  \"bucket\": \"6-10\"\n}"
+          "raw": "{\n  \"innings\": {{predictionInnings}},\n  \"over\": {{predictionOver}},\n  \"bucket\": \"6-10\"\n}"
         },
         "auth": {
           "type": "bearer",
@@ -139,7 +192,8 @@
               "type": "string"
             }
           ]
-        }
+        },
+        "description": "Run Match snapshot immediately before this request. If the prediction window closes, fetch the snapshot again and retry for a new eligible over. A duplicate or locked prediction returns 409."
       }
     },
     {
@@ -219,7 +273,8 @@
               "type": "string"
             }
           ]
-        }
+        },
+        "description": "Sign in with an administrator using the Login request with private credentials, then set adminToken in your local Postman environment to the returned token. FAN tokens receive 403."
       }
     },
     {

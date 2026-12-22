@@ -1,5 +1,13 @@
 node_modules
 dist
-.gittest-results
+.git
+test-results
 playwright-report
 e2e
+.env
+.env.*
+.local
+.idea
+coverage
+*.pem
+*.key

@@ -1,2 +1,8 @@
 target
 .git
+.env
+.env.*
+.local
+.idea
+*.pem
+*.key

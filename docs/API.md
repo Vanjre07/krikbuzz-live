@@ -11,7 +11,7 @@ All endpoints are relative to the application origin. Content-Type is applicatio
 | GET | /api/matches | Array including demo and current score, teams, innings, overs, seq, predictionOver |
 | GET | /api/matches/demo | Snapshot with active batting team, score, seq, prediction availability and target |
 | GET | /api/matches/demo/balls?since=100 | {"balls":[{"type":"ball","seq":101,...}]} ordered and exclusive |
-| GET | /api/matches/demo/recent | Last 60 canonical deliveries |
+| GET | /api/matches/demo/recent | {"balls":[...]} with the last 60 canonical deliveries |
 | GET | /api/matches/demo/scorecard | innings, batting, bowling, overs, extras, fallOfWickets |
 | GET | /api/matches/demo/statistics | Scorecard aggregate statistics |
 | GET | /api/matches/demo/summary | Array of completed innings summaries |
@@ -28,4 +28,4 @@ All endpoints are relative to the application origin. Content-Type is applicatio
 
 Prediction buckets are exactly 0-5, 6-10 and 11+. Invalid inputs return 400; duplicate or locked predictions return 409. Admin simulation returns 401 without authentication and 403 for a FAN. Rejected chat returns 422, excessive chat returns 429 and unavailable moderation may return 503. An unknown match returns 404.
 
-Use the importable Postman collection in tests/contract. IDs, token, score and sequence numbers in examples are illustrative; runtime responses come from the database.
+Use the [importable Postman collection](../tests/contract/Krikbuzz.postman_collection.json). Run Signup and Login to populate the fan bearer token. Fetch the current match snapshot immediately before a prediction and use its `innings` and `predictionOver`; the server returns 409 if that window closes before submission. For the administrator requests, configure private admin credentials in your Postman environment or supply an administrator bearer token. IDs, token, score and sequence numbers in examples are illustrative; runtime responses come from the database.

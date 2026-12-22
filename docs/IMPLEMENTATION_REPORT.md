@@ -2,7 +2,7 @@
 
 ## 1. Project overview
 
-A multiplayer, continuously simulated India–Australia T20 match centre using a Java/Spring backend, PostgreSQL, Redis and a responsive React PWA. The project is located at D:\krikbuzz-live and the local web application is available at http://localhost:3000.
+A multiplayer, continuously simulated India–Australia T20 match centre using a Java/Spring backend, PostgreSQL, Redis and a responsive React PWA. After starting the repository's Docker Compose stack, the local web application is available at http://localhost:3000.
 
 ## 2. Implemented functionality
 
@@ -23,14 +23,14 @@ Java 17, Spring Boot 3.5.8, Maven, Spring Web/Security/JPA/WebSocket/Validation/
 
 ## 5. Local installation
 
-Install Java 17, Maven 3.9, Node 22 and configure PostgreSQL and Redis. Use the environment settings in .env.example. Export the settings with a reachable SPRING_DATASOURCE_URL, then start the applications in separate terminals:
+Install Java 17, Maven 3.9, Node 22 and configure PostgreSQL and Redis. Copy `.env.example` to `.env`, set the required private credentials, and export the settings with a reachable SPRING_DATASOURCE_URL. Start the applications in separate terminals:
 
 ```sh
 cd backend && mvn spring-boot:run
 cd frontend && npm ci && npm run dev
 ```
 
-A project-local Node 22 runtime was installed in ignored .local/ during this implementation for Windows verification.
+The Docker path below requires only Docker Compose v2 and the private environment configuration.
 
 ## 6. Docker startup
 
@@ -51,11 +51,11 @@ Compose configures PostgreSQL database krikbuzz by default, with a persistent vo
 
 ## 9. AI API key configuration
 
-Set AI_PROVIDER (gemini, groq or openrouter), AI_API_KEY and AI_MODEL in the backend environment. AI_BASE_URL and AI_TIMEOUT_MS are optional. See AI_INTEGRATION.md. The local assessment was run using the deterministic fallbacks because external model credentials were unavailable.
+Set AI_PROVIDER (gemini, groq or openrouter), AI_API_KEY and AI_MODEL in the backend environment. AI_BASE_URL and AI_TIMEOUT_MS are optional. The original assessment verified deterministic fallback and subsequent testing verified the live Gemini provider, including commentary, summaries and moderation. The provider budget, reusable AI-assisted wording and individualized batch processing are described in [AI_INTEGRATION.md](AI_INTEGRATION.md).
 
 ## 10. Admin account
 
-Set ADMIN_EMAIL and ADMIN_PASSWORD before startup. In this local workspace an administrator was bootstrapped as admin@example.test using a random secret saved in the ignored .env file. Login and manual simulation were verified. Public signup always yields FAN.
+Set ADMIN_EMAIL and ADMIN_PASSWORD privately before startup. On an initial database, the application creates an administrator using the configured email and a BCrypt password hash. Public signup always yields FAN. Login, role enforcement and manual simulation feedback were verified through the API and desktop/mobile tests.
 
 ## 11. API endpoint list
 
@@ -98,7 +98,7 @@ Run runtime tests with the corresponding Compose stack already started. See TEST
 
 ## 14. Actual test results
 
-Backend 7 passed (including real PostgreSQL/Redis integration), frontend 4 passed, Playwright 8 passed in the final scale-stack run. Maven executable JAR and Vite/PWA production build passed. Both Compose configurations were built and started. REST and cross-instance contract checks passed. A controlled Redis outage preserved four ordered live deliveries in ten seconds, returned 503 on the rate-limited API and recovered automatically on both instances after Redis was restored. A real completed match and subsequent cycle were observed. PostgreSQL stored all 245 delivery sequences from 1 to 245 at the persistence check.
+The full backend suite passed 14 tests including real PostgreSQL/Redis integration; the final focused AI suite passed four tests, including the additional batch-selection validation. Frontend Vitest passed seven tests. All 16 desktop/mobile browser tests passed on the final deployed release. Maven executable JAR and Vite/PWA production builds passed. Both Compose configurations were built and tested. REST and cross-instance contract checks passed. A controlled Redis outage preserved four ordered live deliveries in ten seconds, returned 503 on the rate-limited API and recovered automatically on both instances after Redis was restored. At the final AI coverage checkpoint, PostgreSQL stored a continuous sequence of 2,954 deliveries. See [TESTING.md](TESTING.md) for the execution history and raw load results.
 
 ## 15. Actual WebSocket load results
 
@@ -118,9 +118,11 @@ Backend 7 passed (including real PostgreSQL/Redis integration), frontend 4 passe
 
 Each run lasted 60 seconds and five clients disconnected/reconnected. The dual-instance run assigned 25 initial clients to each backend and switched the reconnecting clients to the other instance. Raw JSON reports are in docs/test-results/.
 
+The pre-submission run through the Nginx origin on the scale stack delivered 23 balls to each of 50 clients, with 100% reconnect success, no ordering errors, average latency 13.05 ms, P95 19 ms, P99 65 ms and maximum 65 ms. [Latest raw JSON report](test-results/websocket-latest.json).
+
 ## 16. Mandatory requirements
 
-The required REST paths, stateless JWT roles, shared continuous simulation, persisted sequences, legal-ball scoring, raw WebSocket replay, transactional prediction locking and points, chat moderation, atomic rate limit, protected admin simulation, grounded question answers and responsive match centre are implemented and verified by the tests recorded above.
+The required REST paths, stateless JWT roles, shared continuous simulation, persisted sequences, legal-ball scoring, raw WebSocket replay, transactional prediction locking and points, chat moderation, atomic rate limit, protected admin simulation, grounded question answers and responsive match centre are implemented and verified by the tests recorded above. Every stored delivery received verified or AI-assisted wording at the coverage checkpoint. Full individualized provider verification depends on the available provider quota. See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for the M1–M7 and bonus assessment.
 
 ## 17. Good-to-have requirements
 
@@ -128,12 +130,12 @@ All eleven event types are implemented, along with lifecycle summaries, saved pr
 
 ## 18. Bonus requirements
 
-PWA service worker and IndexedDB scorecard caching were verified by desktop and mobile offline tests. Voice question controls are implemented using supported browser speech recognition. Server-side VAPID subscription management, wicket dispatch and service-worker push handling are implemented.
+PWA service worker and IndexedDB scorecard caching were verified by desktop and mobile offline tests. The voice question UI passed transcript submission and no-speech feedback tests. System Chrome installed its on-device en-IN speech package and detected speech onset, but the synthesized recording produced no transcript. Server-side VAPID subscription management and wicket dispatch are implemented. The real provider accepted wicket notifications and system Chrome executed the native service-worker notification call with a test payload. Physical microphone recognition and receipt on the subscribed device remain unverified.
 
 ## 19. Remaining limitations and unverified functionality
 
-- The live external Gemini/Groq/OpenRouter path requires a valid model and API credentials for verification. Factual fallback and structured classifier validation were exercised locally.
-- Actual background Web Push delivery needs VAPID settings and a browser push service. Real microphone input was outside automated browser verification.
+- Gemini was verified with private credentials; the configurable Groq and OpenRouter paths remain externally unverified. Full individualized AI commentary coverage depends on quota and successful batch responses.
+- Actual background push receipt requires a supported browser profile and notification permission. Physical microphone recognition remains unverified.
 - The simulation focuses on the nine specified outcomes with bowler-credited wickets and one-run wides/no-balls. The scorecard lists batters who appeared.
 - Complex ambiguous and historical questions have limited intent coverage, and the generated commentary uses tightly constrained factual variants.
 - Long-running production use requires a data retention and archival strategy. The measured capacity is 50 simultaneous clients under local conditions.
@@ -141,10 +143,14 @@ PWA service worker and IndexedDB scorecard caching were verified by desktop and 
 
 ## 20. Deployment
 
-Use the provided multistage Dockerfiles and Compose definitions on an HTTPS-capable persistent host. Configure encrypted secrets, PostgreSQL backups, Redis connectivity, public origin, WebSocket upgrades and health probes. See DEPLOYMENT.md for complete instructions. The local changes are committed in Git and have not been pushed remotely.
+Use the provided multistage Dockerfiles and Compose definitions on an HTTPS-capable persistent host. Configure encrypted secrets, PostgreSQL backups, Redis connectivity, public origin, WebSocket upgrades and health probes. See [DEPLOYMENT.md](DEPLOYMENT.md) for instructions. A public hosting environment has yet to be provisioned and verified.
 ## Follow-up: configured Gemini and VAPID
 
-The post-configuration checkpoint observed 142 provider-validated commentary records, three provider-validated innings summaries, a correct JSON classification returned directly by Gemini (HTTP 200), a grounded answer from the application and a successful provider-backed chat moderation check. The three public push-key endpoints matched the configured VAPID key. The shared per-minute and daily AI budget and cooldown were added after encountering HTTP 429; the updated Maven suite passed eight tests and both rebuilt backend instances were healthy. See TESTING.md for details. Actual background push and real voice input still require browser permission and testing.
+The initial post-configuration checkpoint observed 142 provider-validated commentary records, three provider-validated innings summaries, a correct JSON classification returned directly by Gemini (HTTP 200), a grounded answer from the application and a successful provider-backed chat moderation check. The three public push-key endpoints matched the configured VAPID key. The shared per-minute and daily AI budget and cooldown were added after encountering HTTP 429; the updated Maven suite passed eight tests and both rebuilt backend instances were healthy. See TESTING.md for details. Subsequent verification is recorded in sections 14 and 18.
 ## Follow-up: expanded analytical match assistant
 
 Ask the Match now answers fixture metadata (captains, coaches, toss, playing XIs, venue, format, start time and team roles), grounded match statistics, player comparisons, milestones, scoring momentum and chase pressure, and accepts recent questions for contextual follow-ups. The preferred assistant model is Gemini 3.8 Flash with medium thinking and a bounded fallback to the configured general model. The provider may select only validated evidence, allowing accurate deterministic answers even during AI outages. Live verification showed Gemini 3.8/3.6 Flash returning HTTP 503 and the assistant successfully returning an analysis with Gemini 3.1 Flash-Lite. Thirteen backend, five frontend and two targeted browser tests passed.
+
+## Follow-up: AI coverage and bonuses
+
+The coverage checkpoint recorded 255 individually verified provider decisions, 2,699 AI-assisted deliveries using verified wording, and all 25 innings summaries with verified or AI-assisted wording and three match-derived highlights. Individualized model decisions can subsequently be applied in batches of 512 deliveries, subject to shared quota. The post-change 50-client run had a maximum latency of 115 ms and zero missing, duplicate or out-of-order deliveries. Browser tests verified the admin delivery result even with the WebSocket disconnected, push notification payloads, voice transcript submission and error feedback. Full details and the outstanding physical-device tests are in [TESTING.md](TESTING.md).

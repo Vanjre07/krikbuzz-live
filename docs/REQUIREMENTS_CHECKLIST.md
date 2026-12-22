@@ -1,21 +1,23 @@
 # Requirements checklist
 
-| Area | Status |
-|---|---|
-| Project initialization, migrations, seeded rosters | Implemented; PostgreSQL migration verified in integration test |
-| Signup, login, JWT, BCrypt and FAN/ADMIN security | Implemented and tested |
-| Automatic simulation and persistent sequence | Implemented; deterministic and integration tests passed |
-| Legal delivery counting, extras, rotation, wickets, chase, restart | Implemented and deterministic tests passed |
-| Prediction eligibility, duplicate rejection and points | Implemented; integration and scoring tests passed |
-| Raw JSON WebSocket, ordered replay and Redis event propagation | Implemented and tested with 50 clients in single and dual instance mode |
-| Chat persistence, moderation and Redis sliding-window limit | Implemented; integration tests exercise message submission and rate limit |
-| Provider abstraction, asynchronous commentary, grounded questions, innings summaries | Implemented; actual Gemini commentary, innings summaries, structured intent response, and provider-backed chat moderation verified; shared quota control deployed |
-| Responsive React centre, authentication, scorecard, predictions, leaderboard, chat | Implemented; production build, four frontend tests and desktop/mobile browser suites passed |
-| Offline PWA, IndexedDB cache, voice questions | Implemented; offline scorecard verified on desktop and mobile; real microphone input unverified |
-| VAPID push subscription and delivery | Implemented; VAPID public key configuration verified across both backends and Nginx; browser push delivery remains unverified |
-| Docker single and horizontal scale configuration | Implemented and both configurations built, started and tested |
-| REST and WebSocket load harnesses, Playwright journeys | Implemented and executed; see TESTING.md for measured results |
-| Documentation and Postman collection | Implemented |
+| Requirement | Status | Evidence |
+|---|---|---|
+| M1 Auth and roles | Verified | Signup, login, BCrypt, JWT, server-side FAN/ADMIN enforcement and manual admin simulation tests. |
+| M2 Live feed | Verified | Flyway migrations and seeded demo, persistent sequence, legal-ball score/overs, run rate, extras, wickets, rotation, chase and repeated match cycles. |
+| M3 Realtime | Verified locally | Raw JSON WebSocket, ordered reconnect replay and 50-client live tests with all deliveries under one second. |
+| M4 Predictions | Verified | Eligibility and locking, duplicate prevention, transactional scoring and live leaderboard. |
+| M5 Fan chat | Verified | Broadcast and persistence, Redis 5 messages/10 seconds rate limit, abuse HTTP 422, actual Gemini moderation. |
+| M6 AI features | Implemented, partially individually verified | Asynchronous grounded commentary and statistical answers, unsupported-question refusal, 100% verified or AI-assisted commentary at the recorded checkpoint. Full individualized verification is quota-dependent. |
+| M7 Product quality | Verified | Production build, mobile and desktop screenshots, loading/empty/error states, keyboard and screen-reader basics, seven unit tests and 16 browser tests. |
+| G1 Redis multi-instance scaling | Verified locally | Both backend instances share persisted events; direct dual-instance 50-client and cross-instance contract tests passed. |
+| G2 AI innings summaries | Verified or AI-assisted | All 25 summaries at the coverage checkpoint contain three verified match highlights. Individual provider availability remains quota-dependent. |
+| Bonus: Offline PWA | Verified | Desktop and mobile offline scorecard browser tests. |
+| Bonus: Voice Ask the Match | Implemented, partially verified | Transcript submission, no-speech feedback and browser language-pack preparation verified. Physical microphone transcription remains pending. |
+| Bonus: Wicket push | Implemented, partially verified | Configured VAPID, real provider acceptance of live wickets and native service-worker display call verified. Receipt on a particular subscribed device remains unobserved. |
+| Engineering and submission | Verified locally | Builds, health endpoint, migrations, Docker Compose, unit/integration/REST/load/browser tests, Postman collection, README, deployment and walkthrough docs. Private environment files are ignored. |
+| Public live deployment | Pending | Local app is runnable on port 3000. A publicly reachable HTTPS deployment has yet to be provisioned and evaluated. |
+
+See [TESTING.md](TESTING.md) for measured results, [API.md](API.md) for the required contract and [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md) for technical walkthrough preparation.
 
 ## Known limitations
 

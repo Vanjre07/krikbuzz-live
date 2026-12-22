@@ -9,7 +9,7 @@ socket.onmessage = ({data}) => console.log(JSON.parse(data))
 
 Use wss:// for HTTPS deployments. No JWT is required for the public match feed.
 
-The canonical ball contains top-level type, seq, matchId, matchCycle, innings, one-based over and ball, batsman, nonStriker, bowler, batterRuns, extras, runs, isLegal, isWicket, totalRuns, totalWickets, legalBallCount, overs, runRate, timestamp and commentary.
+The canonical ball contains top-level type, seq, matchId, matchCycle, innings, one-based over and ball, batsman, nonStriker, bowler, batterRuns, extras, runs, isLegal, isWicket, totalRuns, totalWickets, legalBallCount, overs, runRate, timestamp and commentary. An asynchronously enriched ball may also contain `commentarySource` and the originating `commentaryTemplateSeq`. The `commentary` event references the original ball sequence; it does not increment the delivery cursor.
 
 Other events include commentary, chat, leaderboard, prediction_locked, over_completed, innings_completed, innings_summary, match_completed, match_started and wicket.
 
